@@ -876,3 +876,5 @@ def test_user_service_functions_include_authoring_writes():
     """The per-user OAuth whitelist must admit the plugin's authoring write tools."""
     assert "local_ubionai_add_sections" in USER_SERVICE_FUNCTIONS
     assert "local_ubionai_add_quiz_questions" in USER_SERVICE_FUNCTIONS
+    assert "local_ubionai_update_section" in USER_SERVICE_FUNCTIONS
+    assert "local_ubionai_set_section_availability" in USER_SERVICE_FUNCTIONS

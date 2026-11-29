@@ -110,6 +110,8 @@ USER_SERVICE_FUNCTIONS = frozenset(
         "local_ubionai_add_sections",
         "local_ubionai_create_module",
         "local_ubionai_update_module",
+        "local_ubionai_update_section",
+        "local_ubionai_set_section_availability",
         "local_ubionai_get_course_assignments",
         "local_ubionai_list_course_assignments",
     }
