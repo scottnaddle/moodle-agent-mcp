@@ -1,10 +1,12 @@
 """Week 2 phase 1: section functions on the teacher-token (ubionai_user) whitelist.
 
 The plugin's ubionai_user service list (moodle-local_ubionai db/services.php) and the hub
-USER_SERVICE_FUNCTIONS must stay a matched pair: the hub whitelist is a subset of the
-plugin's list. These tests pin the phase-1 pairing -- the two section writes are
-admitted, later-phase functions are not, and the MCP tools call the exact wsfunction
-names the plugin defines.
+USER_SERVICE_FUNCTIONS must stay a matched pair: every plugin local_ubionai_* entry must be
+whitelisted hub-side (plugin_functions <= hub_local_functions), and with the phase-1 set
+complete the two sets are equal. A missing entry would refuse every OAuth login that touches
+it. These tests pin the phase-1 pairing -- the two section writes and the existing
+delete/grading writes are admitted, later-phase functions are not, and the MCP tools call
+the exact wsfunction names the plugin defines.
 """
 
 import re
@@ -93,8 +95,33 @@ def test_plugin_service_list_covers_hub_whitelist():
     assert service_block, "ubionai_user service block not found in db/services.php"
     plugin_functions = set(re.findall(r"'(local_ubionai_[a-z_]+)'", service_block.group(1)))
     hub_local_functions = {name for name in USER_SERVICE_FUNCTIONS if name.startswith("local_ubionai_")}
-    assert hub_local_functions <= plugin_functions
+    # The plugin list is the authority: every hub entry must be declared by the plugin, or the
+    # hub would admit calls the plugin's ubionai_user service does not carry.
+    assert plugin_functions <= hub_local_functions
     assert set(SECTION_TOOLS_PHASE1) <= hub_local_functions
+
+
+def test_hub_whitelist_matches_plugin_service_exactly():
+    """With the phase-1 set complete, the hub whitelist equals the plugin's local functions.
+
+    The plugin's ubionai_user list is the matched pair for USER_SERVICE_FUNCTIONS; a mismatch
+    in either direction breaks teacher OAuth (a missing entry refuses every call, an extra
+    entry admits calls the plugin does not declare). Reads db/services.php from the sibling
+    plugin checkout when present (box layout); skipped where only this repo is checked out.
+    """
+    services = PLUGIN_REPO / "db" / "services.php"
+    if not services.exists():
+        pytest.skip("plugin checkout not present next to the hub")
+    php = services.read_text(encoding="utf-8")
+    service_block = re.search(
+        r"'UBION AI \(per-user\)'\s*=>\s*\[.*?'functions'\s*=>\s*\[(.*?)\],",
+        php,
+        re.DOTALL,
+    )
+    assert service_block, "ubionai_user service block not found in db/services.php"
+    plugin_functions = set(re.findall(r"'(local_ubionai_[a-z_]+)'", service_block.group(1)))
+    hub_local_functions = {name for name in USER_SERVICE_FUNCTIONS if name.startswith("local_ubionai_")}
+    assert plugin_functions == hub_local_functions
 
 
 def test_whitelist_is_a_subset_of_core_service_shape():
