@@ -873,6 +873,13 @@ def test_signing_roundtrip_rejects_tampering():
 
 
 def test_user_service_functions_include_authoring_writes():
-    """The per-user OAuth whitelist must admit the plugin's authoring write tools."""
+    """The per-user OAuth whitelist must admit the plugin's authoring write tools.
+
+    The ubionai_user service also carries the delete/grading writes; a hub whitelist
+    entry missing there would refuse every OAuth login (the plugin's function list is
+    checked by _check_user_token). Pinned in detail by test_user_service_sections.py.
+    """
     assert "local_ubionai_add_sections" in USER_SERVICE_FUNCTIONS
     assert "local_ubionai_add_quiz_questions" in USER_SERVICE_FUNCTIONS
+    assert "local_ubionai_update_section" in USER_SERVICE_FUNCTIONS
+    assert "local_ubionai_set_section_availability" in USER_SERVICE_FUNCTIONS
