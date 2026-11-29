@@ -1,12 +1,12 @@
-"""Week 2 phase 1: section functions on the teacher-token (ubionai_user) whitelist.
+"""Week 2 phase 2: section and grading-structure functions on the teacher-token whitelist.
 
 The plugin's ubionai_user service list (moodle-local_ubionai db/services.php) and the hub
 USER_SERVICE_FUNCTIONS must stay a matched pair: every plugin local_ubionai_* entry must be
-whitelisted hub-side (plugin_functions <= hub_local_functions), and with the phase-1 set
+whitelisted hub-side (plugin_functions <= hub_local_functions), and with the phase-2 set
 complete the two sets are equal. A missing entry would refuse every OAuth login that touches
-it. These tests pin the phase-1 pairing -- the two section writes and the existing
-delete/grading writes are admitted, later-phase functions are not, and the MCP tools call
-the exact wsfunction names the plugin defines.
+it. These tests pin the phase-2 pairing -- the two grading-structure writes (rubric, grade
+categories) and the phase-1 section writes are admitted, phase 3 (badges) stays closed, and
+the MCP tools call the exact wsfunction names the plugin defines.
 """
 
 import re
@@ -19,22 +19,27 @@ from moodle_mcp.server import _is_write
 
 PLUGIN_REPO = Path(__file__).resolve().parents[2] / "moodle-local_ubionai"
 SECTION_TOOLS_PHASE1 = ("local_ubionai_update_section", "local_ubionai_set_section_availability")
-# Phases 2 and 3 must stay closed on the per-user path until their phase opens them.
+GRADE_TOOLS_PHASE2 = ("local_ubionai_set_rubric", "local_ubionai_set_grade_categories")
+# Phase 3 must stay closed on the per-user path until its phase opens it.
 LATER_PHASE_FUNCTIONS = (
-    "local_ubionai_set_rubric",
-    "local_ubionai_set_grade_categories",
     "local_ubionai_create_badge",
 )
 
 
 def test_phase1_section_writes_are_whitelisted():
-    """The two phase-1 functions are admitted for teacher tokens."""
+    """The two phase-1 section functions are admitted for teacher tokens."""
     assert "local_ubionai_update_section" in USER_SERVICE_FUNCTIONS
     assert "local_ubionai_set_section_availability" in USER_SERVICE_FUNCTIONS
 
 
+def test_phase2_grade_structure_writes_are_whitelisted():
+    """The two phase-2 grading-structure functions are admitted for teacher tokens."""
+    for name in GRADE_TOOLS_PHASE2:
+        assert name in USER_SERVICE_FUNCTIONS
+
+
 def test_later_phase_functions_are_not_whitelisted():
-    """Phase 2 (rubric, grade categories) and phase 3 (badges) stay closed."""
+    """Phase 3 (badges) stays closed."""
     for name in LATER_PHASE_FUNCTIONS:
         assert name not in USER_SERVICE_FUNCTIONS
 
@@ -59,9 +64,9 @@ def test_whitelist_never_includes_student_pii_reads():
     assert not (pii_functions & USER_SERVICE_FUNCTIONS)
 
 
-def test_phase1_functions_are_classified_as_writes():
+def test_phase1_and_phase2_functions_are_classified_as_writes():
     """local_ubionai_* (except the read helpers) count as writes for fail-closed masking."""
-    for name in SECTION_TOOLS_PHASE1:
+    for name in SECTION_TOOLS_PHASE1 + GRADE_TOOLS_PHASE2:
         assert _is_write(name)
     assert not _is_write("local_ubionai_get_course_assignments")
     assert not _is_write("local_ubionai_list_course_assignments")
@@ -74,14 +79,16 @@ def test_mcp_tools_call_the_plugin_wsfunction_names():
     )
     assert '"local_ubionai_update_section"' in server_src
     assert '"local_ubionai_set_section_availability"' in server_src
+    assert '"local_ubionai_set_rubric"' in server_src
+    assert '"local_ubionai_set_grade_categories"' in server_src
 
 
 def test_plugin_service_list_covers_hub_whitelist():
     """Every hub local_ubionai_* entry is declared by the plugin's ubionai_user service.
 
-    The plugin list is the authority (and currently a superset: it also declares the
-    delete/grading helpers). Reads db/services.php from the sibling plugin checkout when
-    present (box layout); skipped where only this repo is checked out.
+    The plugin list is the authority (hub-side must never admit more than the plugin
+    declares). Reads db/services.php from the sibling plugin checkout when present
+    (box layout); skipped where only this repo is checked out.
     """
     services = PLUGIN_REPO / "db" / "services.php"
     if not services.exists():
@@ -98,11 +105,11 @@ def test_plugin_service_list_covers_hub_whitelist():
     # The plugin list is the authority: every hub entry must be declared by the plugin, or the
     # hub would admit calls the plugin's ubionai_user service does not carry.
     assert plugin_functions <= hub_local_functions
-    assert set(SECTION_TOOLS_PHASE1) <= hub_local_functions
+    assert set(GRADE_TOOLS_PHASE2) <= hub_local_functions
 
 
 def test_hub_whitelist_matches_plugin_service_exactly():
-    """With the phase-1 set complete, the hub whitelist equals the plugin's local functions.
+    """With the phase-2 set complete, the hub whitelist equals the plugin's local functions.
 
     The plugin's ubionai_user list is the matched pair for USER_SERVICE_FUNCTIONS; a mismatch
     in either direction breaks teacher OAuth (a missing entry refuses every call, an extra

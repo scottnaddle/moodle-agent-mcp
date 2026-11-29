@@ -68,7 +68,7 @@ flowchart LR
 | 24 | `create_feedback` | 쓰기 | . |
 | 25 | `create_h5pactivity` | 쓰기 | . |
 | 26 | `create_openmaic` ⚠️선택 | 쓰기 | . |
-| 27 | `set_rubric` | 쓰기 | Define (or replace) the rubric of an activity. |
+| 27 | `set_rubric` | 쓰기 | Define (or replace) the rubric of an activity. `course_id`로 강좌를 지정하며 다른 강좌의 cmid는 거부됩니다. |
 | 28 | `set_grade_categories` | 쓰기 | Organise the gradebook into weighted categories under the course total and move activities' grade items into them. |
 | 29 | `create_badge` | 쓰기 | Create a course badge awarded when all activity_cmids are completed and/or the course is completed with at least min_course_grade. |
 | 30 | `update_activity` | 쓰기 | Update an activity (local_ubionai_update_module). |

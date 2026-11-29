@@ -311,9 +311,9 @@ WRITES = [
     ),
     (
         "set_rubric",
-        {"cmid": 12, "name": "R", "criteria": RUBRIC},
+        {"course_id": 5, "cmid": 12, "name": "R", "criteria": RUBRIC},
         "local_ubionai_set_rubric",
-        {"cmid": "12", "name": "R", "criteria": RUBRIC, "description": "", "areaname": "submissions"},
+        {"courseid": "5", "cmid": "12", "name": "R", "criteria": RUBRIC, "description": "", "areaname": "submissions"},
     ),
     (
         "set_grade_categories",
@@ -407,8 +407,8 @@ async def test_write_confirm_calls_right_wsfunction(mcp, tool, args, wsfunction,
         ("create_h5pactivity", {**MODULE, "filename": "a.zip", "file_base64": "QQ=="}, ".h5p"),
         ("create_h5pactivity", {**MODULE, "filename": "a.h5p"}, "exactly one"),
         ("create_openmaic", {**MODULE, "completion_min_progress": 101}, "between 0 and 100"),
-        ("set_rubric", {"cmid": 1, "name": "R", "criteria": []}, "must not be empty"),
-        ("set_rubric", {"cmid": 1, "name": "R", "criteria": [{"description": "x", "levels": [{"definition": "a", "score": 1}]}]},
+        ("set_rubric", {"course_id": 5, "cmid": 1, "name": "R", "criteria": []}, "must not be empty"),
+        ("set_rubric", {"course_id": 5, "cmid": 1, "name": "R", "criteria": [{"description": "x", "levels": [{"definition": "a", "score": 1}]}]},
          "at least 2 levels"),
         ("set_grade_categories", {"course_id": 5, "categories": []}, "must not be empty"),
         ("set_grade_categories", {"course_id": 5, "categories": [{"name": "Q", "cmids": [1]}]}, "needs a weight"),
@@ -446,7 +446,7 @@ async def test_set_activity_visibility_error(mcp):
 
 
 async def test_set_rubric_preview_shows_max_score(mcp):
-    _c, out = await mcp.call_tool("set_rubric", {"cmid": 12, "name": "R", "criteria": RUBRIC})
+    _c, out = await mcp.call_tool("set_rubric", {"course_id": 5, "cmid": 12, "name": "R", "criteria": RUBRIC})
     assert out["preview"] is True and out["max_score"] == 50
 
 
