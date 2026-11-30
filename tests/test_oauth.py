@@ -883,3 +883,4 @@ def test_user_service_functions_include_authoring_writes():
     assert "local_ubionai_add_quiz_questions" in USER_SERVICE_FUNCTIONS
     assert "local_ubionai_update_section" in USER_SERVICE_FUNCTIONS
     assert "local_ubionai_set_section_availability" in USER_SERVICE_FUNCTIONS
+    assert "local_ubionai_create_badge" in USER_SERVICE_FUNCTIONS
