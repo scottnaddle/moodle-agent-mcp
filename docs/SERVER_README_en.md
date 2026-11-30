@@ -58,7 +58,7 @@ Token values are never logged or included in error messages. See `.env.example`;
 | `create_feedback(course_id, section, name, anonymous, ...)` **WRITE, preview** | `local_ubionai_create_module` (feedback) |
 | `create_h5pactivity(course_id, section, name, filename, file_url \| file_base64, ...)` **WRITE, preview** | `core_files_upload`, then `local_ubionai_create_module` (h5pactivity, `packagefile`) |
 | `create_openmaic(course_id, section, name, prompt, lecture_id, completion_min_progress, ...)` **WRITE, preview** | `local_ubionai_create_module` (openmaic) |
-| `set_rubric(cmid, name, criteria, description, area)` **WRITE, preview** | `local_ubionai_set_rubric` |
+| `set_rubric(course_id, cmid, name, criteria, description, area)` **WRITE, preview** | `local_ubionai_set_rubric` |
 | `set_grade_categories(course_id, categories, aggregation)` **WRITE, preview** | `local_ubionai_set_grade_categories` |
 | `create_badge(course_id, name, description, activity_cmids, min_course_grade, enable)` **WRITE, preview** | `local_ubionai_create_badge` |
 

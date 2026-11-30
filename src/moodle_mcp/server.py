@@ -1128,11 +1128,15 @@ def create_mcp(client: MoodleClient | None) -> FastMCP:
 
     @mcp.tool(
         description=f"{WRITE_NOTE} Define (or replace) the rubric of an activity. {CONFIRM_NOTE} "
+        "course_id must be the course the activity belongs to; the plugin refuses a cmid from another course. "
         "Assignments (area 'submissions') and other advanced-grading areas get a ready rubric shown to students; "
         "a workshop with strategy 'rubric' gets its assessment form replaced (whole-number scores 0-100; area "
-        "ignored). Each criterion needs >= 2 levels with distinct scores. Fails once the rubric was used."
+        "ignored). Each criterion needs >= 2 levels with distinct scores. Fails once the rubric was used. "
+        "A repeated identical call changes nothing. Student grades and personal data are never read or written. "
+        "Per-token audit logging (requestid) is deferred to a later phase."
     )
     async def set_rubric(
+        course_id: int,
         cmid: int,
         name: str,
         criteria: list[RubricCriterion],
@@ -1145,18 +1149,19 @@ def create_mcp(client: MoodleClient | None) -> FastMCP:
         if any(len(c.levels) < 2 for c in criteria):
             return {"error": "every criterion needs at least 2 levels"}
         payload = [c.model_dump() for c in criteria]
-        preview = {"cmid": cmid, "name": name, "area": area, "criteria": payload,
+        preview = {"course_id": course_id, "cmid": cmid, "name": name, "area": area, "criteria": payload,
                    "max_score": sum(max(lv.score for lv in c.levels) for c in criteria)}  # fmt: skip
         return await write(
             "local_ubionai_set_rubric", preview, confirm,
-            cmid=cmid, name=name, criteria=_dumps(payload), description=description, areaname=area,
+            courseid=course_id, cmid=cmid, name=name, criteria=_dumps(payload), description=description, areaname=area,
         )  # fmt: skip
 
     @mcp.tool(
         description=f"{WRITE_NOTE} Organise the gradebook into weighted categories under the course total and move "
         f"activities' grade items into them. {CONFIRM_NOTE} aggregation (course total and new categories): "
         "weighted_mean (weight = coefficient, e.g. percent) | natural (weight = percent) | mean (weights ignored). "
-        "Categories are reused by name."
+        "Categories are reused by name. A repeated identical call changes nothing. Student grades and personal "
+        "data are never read or written. Per-token audit logging (requestid) is deferred to a later phase."
     )
     async def set_grade_categories(
         course_id: int,
