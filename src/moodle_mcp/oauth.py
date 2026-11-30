@@ -116,6 +116,7 @@ USER_SERVICE_FUNCTIONS = frozenset(
         "local_ubionai_set_section_availability",
         "local_ubionai_set_rubric",
         "local_ubionai_set_grade_categories",
+        "local_ubionai_create_badge",
         "local_ubionai_get_course_assignments",
         "local_ubionai_list_course_assignments",
         "local_ubionai_get_submissions",

@@ -13,6 +13,9 @@ from moodle_mcp.server import _download, _video_embed, create_mcp
 from .conftest import ENDPOINT, MOODLE_TOKEN
 from .test_moodle import form
 
+# Moodle's badge status name for a non-active badge (get_status_name()).
+BADGE_DRAFT_NAME = "Inactive"
+
 
 @pytest.fixture
 def mcp():
@@ -338,10 +341,10 @@ WRITES = [
     ),
     (
         "create_badge",
-        {"course_id": 5, "name": "B", "description": "D", "activity_cmids": [3, 4], "min_course_grade": 70, "enable": True},
+        {"course_id": 5, "name": "B", "description": "D", "activity_cmids": [3, 4], "min_course_grade": 70},
         "local_ubionai_create_badge",
         {
-            "courseid": "5", "name": "B", "description": "D", "enable": "1",
+            "courseid": "5", "name": "B", "description": "D", "enable": "0",
             "criteria": {"activities": [3, 4], "min_course_grade": 70.0},
         },
     ),
@@ -454,6 +457,22 @@ async def test_set_grade_categories_preview_shows_total_weight(mcp):
     cats = [{"name": "A", "weight": 60, "cmids": [1]}, {"name": "B", "weight": 40}]
     _c, out = await mcp.call_tool("set_grade_categories", {"course_id": 5, "categories": cats})
     assert out["preview"] is True and out["total_weight"] == 100
+
+
+async def test_create_badge_never_forwards_enable(mcp):
+    """The tool accepts no enable argument and always sends enable=false (no awarding)."""
+    out, calls = await confirmed(
+        mcp,
+        "create_badge",
+        {"course_id": 5, "name": "B", "description": "D", "activity_cmids": [3]},
+        {"badgeid": 9, "status": BADGE_DRAFT_NAME, "awards": 0, "warnings": []},
+    )
+    assert out == {"ok": True, "badgeid": 9, "status": BADGE_DRAFT_NAME, "awards": 0, "warnings": []}
+    sent = without_auth(calls[0])
+    assert json.loads(sent["criteria"]) == {"activities": [3], "min_course_grade": None}
+    # enable is always sent false; the plugin refuses enable=true (no awarding via teacher tokens).
+    assert sent["enable"] == "0"
+    assert "enable" not in json.dumps(out)
 
 
 PDF = b"%PDF-1.4 fake"

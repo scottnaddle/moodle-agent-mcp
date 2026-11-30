@@ -1185,8 +1185,9 @@ def create_mcp(client: MoodleClient | None) -> FastMCP:
     @mcp.tool(
         description=f"{WRITE_NOTE} Create a course badge awarded when all activity_cmids are completed and/or the "
         f"course is completed with at least min_course_grade. {CONFIRM_NOTE} The activities need completion "
-        "tracking; the course-grade criterion needs course completion configured. enable=true activates it "
-        "(it can no longer be edited freely once awarded)."
+        "tracking; the course-grade criterion needs course completion configured. The badge is always created "
+        "as a draft (enable is not available): activating it and awarding it to users who already qualify is "
+        "done in Moodle, never through this tool."
     )
     async def create_badge(
         course_id: int,
@@ -1194,7 +1195,6 @@ def create_mcp(client: MoodleClient | None) -> FastMCP:
         description: str,
         activity_cmids: list[int] = [],  # noqa: B006 - never mutated
         min_course_grade: float | None = None,
-        enable: bool = False,
         confirm: bool = False,
     ) -> dict[str, Any]:
         if not activity_cmids and min_course_grade is None:
@@ -1202,11 +1202,11 @@ def create_mcp(client: MoodleClient | None) -> FastMCP:
         if not description.strip():
             return {"error": "description must not be empty"}
         criteria = {"activities": activity_cmids, "min_course_grade": min_course_grade}
-        preview = {"course_id": course_id, "name": name, "description": description, "criteria": criteria,
-                   "enable": enable}  # fmt: skip
+        preview = {"course_id": course_id, "name": name, "description": description, "criteria": criteria}
+        # enable is never forwarded: the plugin refuses it (no awarding via teacher tokens).
         return await write(
             "local_ubionai_create_badge", preview, confirm,
-            courseid=course_id, name=name, description=description, criteria=_dumps(criteria), enable=enable,
+            courseid=course_id, name=name, description=description, criteria=_dumps(criteria), enable=False,
         )  # fmt: skip
 
     @mcp.tool(
