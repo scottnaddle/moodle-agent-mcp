@@ -79,11 +79,12 @@ def test_mcp_tools_call_the_plugin_wsfunction_names():
 
 
 def test_plugin_service_list_covers_hub_whitelist():
-    """The plugin's ubionai_user service declares at least every hub local_ubionai_* entry.
+    """The hub whitelist includes every local_ubionai_* function the plugin's service declares.
 
-    The plugin list is the authority (hub-side must never admit more than the plugin
-    declares). Reads db/services.php from the sibling plugin checkout when present
-    (box layout); skipped where only this repo is checked out.
+    Every local_ubionai_* entry in the plugin's ubionai_user service list must also appear
+    in USER_SERVICE_FUNCTIONS (assertion: plugin_functions <= hub_local_functions), so the
+    hub admits each function the plugin offers. Reads db/services.php from the sibling plugin
+    checkout when present (box layout); skipped where only this repo is checked out.
     """
     services = PLUGIN_REPO / "db" / "services.php"
     if not services.exists():
@@ -99,8 +100,7 @@ def test_plugin_service_list_covers_hub_whitelist():
     assert service_block, "ubionai_user service block not found in db/services.php"
     plugin_functions = set(re.findall(r"'(local_ubionai_[a-z_]+)'", service_block.group(1)))
     hub_local_functions = {name for name in USER_SERVICE_FUNCTIONS if name.startswith("local_ubionai_")}
-    # The plugin list is the authority: every hub entry must be declared by the plugin, or the
-    # hub would admit calls the plugin's ubionai_user service does not carry.
+    # The hub whitelist carries every local_ubionai_* function the plugin's service declares.
     assert plugin_functions <= hub_local_functions
     assert BADGE_TOOL_PHASE3 in hub_local_functions
 

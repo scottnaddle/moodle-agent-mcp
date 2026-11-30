@@ -60,7 +60,7 @@ Token values are never logged or included in error messages. See `.env.example`;
 | `create_openmaic(course_id, section, name, prompt, lecture_id, completion_min_progress, ...)` **WRITE, preview** | `local_ubionai_create_module` (openmaic) |
 | `set_rubric(course_id, cmid, name, criteria, description, area)` **WRITE, preview** | `local_ubionai_set_rubric` |
 | `set_grade_categories(course_id, categories, aggregation)` **WRITE, preview** | `local_ubionai_set_grade_categories` |
-| `create_badge(course_id, name, description, activity_cmids, min_course_grade, enable)` **WRITE, preview** | `local_ubionai_create_badge` |
+| `create_badge(course_id, name, description, activity_cmids, min_course_grade)` **WRITE, preview** | `local_ubionai_create_badge` |
 
 Every tool returns a JSON object. Moodle responses are returned unchanged when they are objects. Lists and nulls are wrapped (for example `{"courses": [...]}`, `{"users": [...]}`, `{"result": null}`), and the write tools add `"ok": true`.
 Moodle errors come back as `{"error": "<wsfunction>: [errorcode] message"}`.
